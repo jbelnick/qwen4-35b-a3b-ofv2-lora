@@ -79,8 +79,21 @@ UPSTREAM MODEL & DATASET ATTRIBUTIONS
      (tool split shards 1-4: data/tool-0000{1,2,3,4}-of-00008.parquet)
    - Direct repository license: MIT License.
    - Upstream caveat: Trajectories were generated using SWE-agent with
-     Claude 3.7 Sonnet (`claude-3-7-sonnet-20250219`) over open-source Python
-     repositories from `SWE-bench/SWE-smith` (MIT).
+     Claude 3.5 Sonnet (`claude-3-5-sonnet-20241022`, 95 matched curated train
+     rows and 11 val rows) and Claude 3.7 Sonnet (`claude-3-7-sonnet-20250219`,
+     5 matched curated train rows) over open-source Python repositories from
+     `SWE-bench/SWE-smith` (MIT).
+
+================================================================================
+EVALUATION BENCHMARK ATTRIBUTION
+================================================================================
+
+- MiaAI-Lab/local-coding-eval (Suite 12)
+  https://github.com/MiaAI-Lab/local-coding-eval
+  Author: MiaAI-Lab
+  Commit verified: 80e940c7
+  Usage: Held-out evaluation only (zero 13-gram overlap with training data).
+  License status: No license file declared on GitHub as of 2026-12-29.
 
 ================================================================================
 DOWNSTREAM COMPLIANCE NOTE

@@ -21,7 +21,7 @@ This GitHub repository hosts the deterministic curation pipeline, QLoRA training
 ## Key Highlights
 
 - **Built for interactive local coding agents:** Handles multi-turn codebase inspection, multi-file edits, and terminal debugging reliably while keeping interactive local speed (212.1 tok/s median decode on a 64 GB Apple M4 Max running Splash 1.9.2 with DFlash2).
-- **Top-ranked Qwen4-35B-A3B coding variant:** Leads all 48 full Local Coding Eval Suite 12 runs (36 non-LoRA baseline and community variants plus 12 LoRA iterations), reaching **96.4% valid checks** (54/56, including a 35/35 multi-turn agentic sweep) compared to 87.5% (49/56) for Stock Qwen4.
+- **Top-ranked Qwen4-35B-A3B coding variant:** Leads all 48 full runs on **[MiaAI-Lab/local-coding-eval](https://github.com/MiaAI-Lab/local-coding-eval)** Suite 12 (held-out evaluation benchmark created by **MiaAI-Lab**, commit `80e940c7`, zero 13-gram overlap in training), spanning 36 non-LoRA baseline and community variants plus 12 LoRA iterations and reaching **96.4% valid checks** (54/56, including a 35/35 multi-turn agentic sweep) compared to 87.5% (49/56) for Stock Qwen4.
 - **Near-frontier quality without cluster latency:** Outscores five 95B to 1.1T MoE models running on Single and Dual NVIDIA DGX Sparks at 2.6× to 8.9× faster decode, trailing only three slower ceiling model families (3.2× to 5.2× slower decode).
 - **Shorter, more disciplined completions:** Emits **14.9% fewer completion tokens** than Stock Qwen4 on Suite 12 (184,228 down to 156,785) and passes every unseen `gen16` task finished inside a tight 4,096-token budget (10/10 finished tasks, 21/21 checks).
 - **Targeted hybrid-architecture design:** Freezes Qwen4's recurrent Gated DeltaNet (`linear_attn.*`) layers and adapts only the 10 full-attention layers and 40 dense shared-expert layers (`r=32`, `alpha=16`), fitting in 66.9 MB (63.8 MiB) after a 41-minute run on one NVIDIA A100-40GB.
@@ -116,7 +116,7 @@ llama-server \
 
 ## Benchmarks and Performance
 
-We evaluate models on **Local Coding Eval Suite 12**, a 12-task coding harness covering 6 multi-turn agentic repo-editing tasks and 6 single-shot backend and frontend builds (57 raw assertions with 1 known harness quirk in `fe_optimistic_store`, normalized to **56 valid checks**: 35 agentic plus 21 single-shot, where 3/4 on `fe_optimistic_store` counts as a normalized task pass). To check out-of-distribution generalization and token discipline, we also run **unseen `gen16`**, a 16-task screen (41 checks across Python, JavaScript, math/logic, and calibration) capped tightly at 4,096 output tokens (2,048 on `math_inclusion_excl`).
+We evaluate models on Suite 12 from **[MiaAI-Lab/local-coding-eval](https://github.com/MiaAI-Lab/local-coding-eval)** (commit `80e940c7`), a held-out evaluation benchmark created by **MiaAI-Lab** (verified zero 13-gram overlap in training). Suite 12 is a 12-task coding harness covering 6 multi-turn agentic repo-editing tasks and 6 single-shot backend and frontend builds (57 raw assertions with 1 known harness quirk in `fe_optimistic_store`, normalized to **56 valid checks**: 35 agentic plus 21 single-shot, where 3/4 on `fe_optimistic_store` counts as a normalized task pass). To check out-of-distribution generalization and token discipline, we also run **unseen `gen16`**, a 16-task screen (41 checks across Python, JavaScript, math/logic, and calibration) capped tightly at 4,096 output tokens (2,048 on `math_inclusion_excl`).
 
 Full machine-readable records live in [`evals/suite12_cross_model_leaderboard.json`](evals/suite12_cross_model_leaderboard.json) and [`evals/suite12_and_gen16_summary.json`](evals/suite12_and_gen16_summary.json).
 
@@ -335,7 +335,7 @@ python3 scripts/validate_splash_lora.py ./runs/<run_id>/sft_v2_best_lora --arch 
 - [`scripts/validate_splash_lora.py`](scripts/validate_splash_lora.py) — Pure-stdlib validator enforcing Splash 1.9.1/1.9.2 Qwen4 LoRA allowlist and safetensors header checks.
 - [`evals/`](evals/) — Verified cross-model Suite 12 leaderboard, curation, training, smoke-test, Splash-validation, and Suite 12 / `gen16` evaluation summaries.
 - [`docs/PUBLISH.md`](docs/PUBLISH.md) — Maintainer publishing and verification runbook.
-- [`LICENSE`](LICENSE) & [`NOTICE`](NOTICE) — `Apache-2.0` license for this code repository (`CC-BY-NC-4.0` for the HF LoRA weights) and complete upstream model/dataset attributions and provenance caveats.
+- [`LICENSE`](LICENSE) & [`NOTICE`](NOTICE) — `Apache-2.0` license for this code repository (`CC-BY-NC-4.0` for the HF LoRA weights) and complete upstream model, dataset, and evaluation benchmark attributions and provenance caveats.
 
 ## Limitations
 
@@ -349,6 +349,7 @@ python3 scripts/validate_splash_lora.py ./runs/<run_id>/sft_v2_best_lora --arch 
 - **LoRA adapter weights ([`Jbelnick/Qwen4-35B-A3B-OFv2-LoRA`](https://huggingface.co/Jbelnick/Qwen4-35B-A3B-OFv2-LoRA)):** Licensed under **Creative Commons Attribution-NonCommercial 4.0 International (`CC-BY-NC-4.0`)**, reflecting upstream non-commercial prompt subsets inside `aimar00/OpenFrontier-10K` (`38` train / `6` val rows from `PatronusAI/HaluBench` under `CC-BY-NC-2.0`, and `6` train / `2` val rows from `facebook/research-plan-gen` under `CC-BY-NC` plus its Llama 4 card notice).
 - **Base model:** [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (`Apache-2.0`), trained via QLoRA on [`unsloth/Qwen4-35B-A3B-unsloth-bnb-4bit`](https://huggingface.co/unsloth/Qwen4-35B-A3B-unsloth-bnb-4bit) (`Apache-2.0`) and evaluated on [`mlx-community/Qwen4-35B-A3B-oQ4e-mtp`](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp) (`Apache-2.0`).
 - **Direct training datasets:** [`aimar00/OpenFrontier-10K`](https://huggingface.co/datasets/aimar00/OpenFrontier-10K) (`MIT`), [`AmanPriyanshu/tool-reasoning-sft-CODING-text_to_terminal_v2-sft-tool-use-agent-data-cleaned-rectified`](https://huggingface.co/datasets/AmanPriyanshu/tool-reasoning-sft-CODING-text_to_terminal_v2-sft-tool-use-agent-data-cleaned-rectified) (`Apache-2.0`), and [`SWE-bench/SWE-smith-trajectories`](https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories) (`MIT`).
+- **Evaluation benchmark:** Suite 12 coding evaluations use **[MiaAI-Lab/local-coding-eval](https://github.com/MiaAI-Lab/local-coding-eval)** (commit `80e940c7`), created by **MiaAI-Lab**. It was used strictly as a held-out evaluation harness with zero 13-gram overlap in training data, and no license file was declared on GitHub as of 2026-12-29.
 
 ### Upstream Provenance Caveats
 
@@ -357,7 +358,11 @@ See [`NOTICE`](NOTICE) for full row counts and hashes:
 - Inside our `1,420` train / `141` val rows drawn from `aimar00/OpenFrontier-10K`, `PatronusAI/HaluBench` (`38` train, `6` val rows) carries `CC-BY-NC-2.0`, and `facebook/research-plan-gen` (`6` train, `2` val rows) carries `CC-BY-NC` plus the verbatim Llama 4 Community License card notice: *"The Data is released CC-by-NC and is intended for benchmarking purposes only. The goal, grading rubrics and solutions are outputs of Llama 4, and subject to the Llama 4 license ... If you use this portion of the data to create, train, fine tune, or otherwise improve an AI model, which is distributed or made available, you shall also include 'Llama' at the beginning of any such AI model name."* Those `6` train / `2` val rows contain the dataset's `goal` prompt text (classified by the card as a Llama 4 output), even though OpenFrontier-10K paired them with Claude/Gemini teacher completions.
 - Within the same `OpenFrontier-10K` slice, `m-a-p/SuperGPQA` (`203` train, `13` val) and `allenai/Dolci-Think-RL-32B` (`3` train, `1` val) carry `ODC-BY`, and `open-r1/codeforces` (`306` train, `38` val) and `bench-llm/or-bench` (`79` train, `1` val) carry `CC-BY-4.0`.
 - `AmanPriyanshu`'s dataset inherits `Apache-2.0` from `muellerzr/text_to_terminal_v2`, which reuploaded `Priyansh0305/text_to_terminal-v2` (a root repo with no README or declared license metadata on Hugging Face).
-- Both `OpenFrontier-10K` and `SWE-bench/SWE-smith-trajectories` contain reasoning traces or trajectories generated by proprietary frontier APIs (Claude and Gemini). Because the released adapter weights are `CC-BY-NC-4.0` (non-commercial use only), downstream users should review both the non-commercial terms and the upstream provider and Llama 4 notices before use.
+- Both `OpenFrontier-10K` (Claude and Gemini teachers) and `SWE-bench/SWE-smith-trajectories` (SWE-agent trajectories generated with Claude 3.5 Sonnet `claude-3-5-sonnet-20241022` across `95` matched curated train and `11` val rows, and Claude 3.7 Sonnet `claude-3-7-sonnet-20250219` across `5` matched curated train rows) contain reasoning traces or trajectories from proprietary frontier APIs. Because the released adapter weights are `CC-BY-NC-4.0` (non-commercial use only), downstream users should review both the non-commercial terms and the upstream provider and Llama 4 notices before use.
+
+### Acknowledgments
+
+Credit and thanks to **MiaAI-Lab** for creating the **[MiaAI-Lab/local-coding-eval](https://github.com/MiaAI-Lab/local-coding-eval)** Suite 12 coding benchmark harness, to the **Alibaba Qwen Team** for `Qwen/Qwen4-35B-A3B`, and to the upstream dataset and quantization contributors (`aimar00`, `AmanPriyanshu`, the `SWE-bench` team, `unsloth`, and `mlx-community`).
 
 ## Citation
 
