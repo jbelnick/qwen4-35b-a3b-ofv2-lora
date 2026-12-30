@@ -32,13 +32,19 @@ UPSTREAM MODEL & DATASET ATTRIBUTIONS
        - `PatronusAI/HaluBench` (38 train, 6 val rows) carries CC-BY-NC-2.0
          (NonCommercial).
        - `facebook/research-plan-gen` (6 train, 2 val rows) carries CC-BY-NC
-         and a Llama 4 Community License notice on its dataset card (benchmarking
-         intent; Llama naming notice for derivative models trained on Llama 4
-         outputs). OpenFrontier-10K pairs prompts with Claude/Gemini teacher
-         completions rather than Llama 4 solutions.
+         and a Llama 4 Community License notice on its dataset card. Verbatim
+         card notice: "The Data is released CC-by-NC and is intended for
+         benchmarking purposes only. The goal, grading rubrics and solutions are
+         outputs of Llama 4, and subject to the Llama 4 license ... If you use
+         this portion of the data to create, train, fine tune, or otherwise
+         improve an AI model, which is distributed or made available, you shall
+         also include 'Llama' at the beginning of any such AI model name."
+         Those 6 train / 2 val rows contain the dataset's `goal` prompt text
+         (classified by the card as a Llama 4 output), even though
+         OpenFrontier-10K paired them with Claude/Gemini teacher completions.
        - `m-a-p/SuperGPQA` (203 train, 13 val rows) and
          `allenai/Dolci-Think-RL-32B` (3 train, 1 val rows) carry ODC-BY.
-       - `open-r1/codeforces` (270 train, 37 val rows) and
+       - `open-r1/codeforces` (306 train, 38 val rows) and
          `bench-llm/or-bench` (79 train, 1 val rows) carry CC-BY-4.0.
        - Remaining subsets include Apache-2.0, MIT, synthetic, and datasets
          without explicit Hub license tags (`PrimeIntellect/INTELLECT-3-RL`,
