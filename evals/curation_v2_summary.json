@@ -1,0 +1,37 @@
+{
+  "seed": 20261225,
+  "suite12_13gram_leaks_dropped": 0,
+  "train_val_prompt_overlap": 0,
+  "train_rows": 1928,
+  "val_rows": 197,
+  "train_est_tokens": 3438490,
+  "train_buckets": {
+    "terminal_bash_tool": 405,
+    "of10k_stem": 870,
+    "of10k_coding": 550,
+    "agentic_swe_tool": 103
+  },
+  "val_buckets": {
+    "of10k_stem": 80,
+    "of10k_coding": 61,
+    "terminal_bash_tool": 45,
+    "agentic_swe_tool": 11
+  },
+  "train_domains": {
+    "terminal_bash_tool": 405,
+    "ml_math": 336,
+    "terminal_code": 461,
+    "agentic_swe_tool": 103,
+    "omniscience_cal": 78,
+    "low_refusal_aligned": 79,
+    "ai_research": 298,
+    "cyber": 19,
+    "engineering_swe": 70,
+    "calibration_style": 79
+  },
+  "train_efforts": {
+    "high": 992,
+    "low": 936
+  },
+  "train_with_tools": 508
+}

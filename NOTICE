@@ -1,0 +1,78 @@
+Qwen4-35B-A3B-OFv2-LoRA
+Copyright 2026 Jason Belnick
+
+This adapter and accompanying curation/training code are distributed under the
+Apache License, Version 2.0 (see LICENSE).
+
+================================================================================
+UPSTREAM MODEL & DATASET ATTRIBUTIONS
+================================================================================
+
+1. Base Model
+   - Qwen/Qwen4-35B-A3B (Alibaba Qwen Team)
+     https://huggingface.co/Qwen/Qwen4-35B-A3B
+     License: Apache License 2.0
+   - QLoRA training quantization: unsloth/Qwen4-35B-A3B-unsloth-bnb-4bit
+     https://huggingface.co/unsloth/Qwen4-35B-A3B-unsloth-bnb-4bit
+     License: Apache License 2.0
+   - Evaluated MLX/Splash inference base: mlx-community/Qwen4-35B-A3B-oQ4e-mtp
+     https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp
+     License: Apache License 2.0
+
+2. Training Dataset 1: aimar00/OpenFrontier-10K
+   - https://huggingface.co/datasets/aimar00/OpenFrontier-10K
+   - Commit verified: a130bc6298412a468154910823a5adf918837b6a
+     (default split parquet SHA-256: e1fc054c69ebbd75961202e16813c9392b533954eefb47d4ab82b743f8cb35cb)
+   - Direct repository license: MIT License (for curation, synthetic splits,
+     verification labels, and dataset packaging).
+   - Upstream prompt & teacher provenance caveats:
+     * OpenFrontier-10K states that upstream prompts retain their original
+       licenses and attribution (see each row's `source` field). In the 1,420
+       train + 141 val rows drawn from OpenFrontier-10K for this v2 adapter:
+       - `PatronusAI/HaluBench` (38 train, 6 val rows) carries CC-BY-NC-2.0
+         (NonCommercial).
+       - `facebook/research-plan-gen` (6 train, 2 val rows) carries CC-BY-NC
+         and a Llama 4 Community License notice on its dataset card (benchmarking
+         intent; Llama naming notice for derivative models trained on Llama 4
+         outputs). OpenFrontier-10K pairs prompts with Claude/Gemini teacher
+         completions rather than Llama 4 solutions.
+       - `m-a-p/SuperGPQA` (203 train, 13 val rows) and
+         `allenai/Dolci-Think-RL-32B` (3 train, 1 val rows) carry ODC-BY.
+       - `open-r1/codeforces` (270 train, 37 val rows) and
+         `bench-llm/or-bench` (79 train, 1 val rows) carry CC-BY-4.0.
+       - Remaining subsets include Apache-2.0, MIT, synthetic, and datasets
+         without explicit Hub license tags (`PrimeIntellect/INTELLECT-3-RL`,
+         `JesusCrist/SelfAware`).
+     * Reasoning traces and solutions in OpenFrontier-10K were distilled from
+       proprietary frontier APIs (`anthropic/claude-opus-5-5`,
+       `anthropic/claude-fable-5-2`, `antigravity/gemini-4-neon`,
+       `google-ai-ultra/gemini-4-neon`).
+
+3. Training Dataset 2: AmanPriyanshu/tool-reasoning-sft-CODING-text_to_terminal_v2-sft-tool-use-agent-data-cleaned-rectified
+   - https://huggingface.co/datasets/AmanPriyanshu/tool-reasoning-sft-CODING-text_to_terminal_v2-sft-tool-use-agent-data-cleaned-rectified
+   - Commit verified: 528942dabacdb087f3798212a96ca7537cee338d
+     (data/train-00000-of-00009.parquet SHA-256: 73f3e8fdb0ff25012bd54ea7ac9537ba78621a28aed103c9c24f875324cde5b3)
+   - Direct repository license: Apache License 2.0 (inheriting
+     `muellerzr/text_to_terminal_v2`, Apache-2.0).
+   - Upstream caveat: `muellerzr/text_to_terminal_v2` is a reupload of
+     `Priyansh0305/text_to_terminal-v2`, which does not include a README or
+     declared license metadata on Hugging Face.
+
+4. Training Dataset 3: SWE-bench/SWE-smith-trajectories
+   - https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories
+   - Commit verified: 08e109b4a59eaeebf80e4675cd125d42e7ac99a4
+     (tool split shards 1-4: data/tool-0000{1,2,3,4}-of-00008.parquet)
+   - Direct repository license: MIT License.
+   - Upstream caveat: Trajectories were generated using SWE-agent with
+     Claude 3.7 Sonnet (`claude-3-7-sonnet-20250219`) over open-source Python
+     repositories from `SWE-bench/SWE-smith` (MIT).
+
+================================================================================
+DOWNSTREAM COMPLIANCE NOTE
+================================================================================
+
+While the adapter weights and repository scripts are released by their author
+under Apache-2.0, downstream users—especially commercial deployers—should review
+the upstream non-commercial prompt subsets (`PatronusAI/HaluBench` CC-BY-NC-2.0,
+`facebook/research-plan-gen` CC-BY-NC) and proprietary frontier teacher API
+terms noted above to confirm suitability for their intended use.

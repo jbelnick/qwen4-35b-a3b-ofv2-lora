@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "arch": "qwen4",
+  "adapter_dir": "Jbelnick/Qwen4-35B-A3B-OFv2-LoRA",
+  "safetensors_mb": 63.8,
+  "rank": 32,
+  "lora_alpha": 16,
+  "tensor_count": 320,
+  "module_pair_count": 160,
+  "dtypes": [
+    "F32"
+  ],
+  "modules_seen": [
+    "mlp.shared_expert.down_proj",
+    "mlp.shared_expert.gate_proj",
+    "mlp.shared_expert.up_proj",
+    "self_attn.k_proj",
+    "self_attn.o_proj",
+    "self_attn.q_proj",
+    "self_attn.v_proj"
+  ],
+  "warnings": [],
+  "errors": []
+}
