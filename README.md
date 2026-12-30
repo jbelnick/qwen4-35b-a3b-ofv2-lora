@@ -14,7 +14,7 @@
 
 **Qwen4-35B-A3B-OFv2-LoRA** is a lightweight PEFT LoRA adapter for Stock [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B), built for local multi-turn coding agents, terminal tool use, and single-shot code generation.
 
-Running a 35B Mixture-of-Experts model with 3B active parameters gives you interactive speed on a 64 GB Apple Silicon Mac or a single GPU, yet stock weights still miss tricky multi-file edits and edge-case specifications. OFv2 bridges much of that reliability gap in a 66.9 MB drop-in adapter, letting developers stay on fast local hardware instead of dropping down to slow multi-hundred-billion-parameter cluster models. It leaves the Stock Qwen4 tokenizer, chat template, and multimodal towers untouched.
+Running a 35B Mixture-of-Experts model with 3B active parameters gives you interactive speed on a 64 GB Apple Silicon Mac or a single GPU, yet stock weights still miss tricky multi-file edits and edge-case specifications. OFv2 bridges much of that reliability gap in a 66.9 MB drop-in adapter, letting developers stay on fast local hardware instead of falling back to slow multi-hundred-billion-parameter cluster models. It leaves the Stock Qwen4 tokenizer, chat template, and multimodal towers untouched.
 
 This GitHub repository hosts the deterministic curation pipeline, QLoRA training script, zero-dependency Splash validator, and machine-readable evaluation data under `Apache-2.0`. The adapter weights live on Hugging Face at [`Jbelnick/Qwen4-35B-A3B-OFv2-LoRA`](https://huggingface.co/Jbelnick/Qwen4-35B-A3B-OFv2-LoRA) under `CC-BY-NC-4.0`.
 
@@ -22,7 +22,7 @@ This GitHub repository hosts the deterministic curation pipeline, QLoRA training
 
 - **Built for interactive local coding agents:** Handles multi-turn codebase inspection, multi-file edits, and terminal debugging reliably while keeping interactive local speed (212.1 tok/s median decode on a 64 GB Apple M4 Max running Splash 1.9.2 with DFlash2).
 - **Top-ranked Qwen4-35B-A3B coding variant:** Leads all 48 full Local Coding Eval Suite 12 runs (36 non-LoRA baseline and community variants plus 12 LoRA iterations), reaching **96.4% valid checks** (54/56, including a 35/35 multi-turn agentic sweep) compared to 87.5% (49/56) for Stock Qwen4.
-- **Near-frontier quality without cluster latency:** Outscores 95B to 1.1T MoE models running on Single and Dual NVIDIA DGX Sparks at 2.6× to 8.9× faster decode, trailing only three slower ceiling model families (3.2× to 5.2× slower decode).
+- **Near-frontier quality without cluster latency:** Outscores five 95B to 1.1T MoE models running on Single and Dual NVIDIA DGX Sparks at 2.6× to 8.9× faster decode, trailing only three slower ceiling model families (3.2× to 5.2× slower decode).
 - **Shorter, more disciplined completions:** Emits **14.9% fewer completion tokens** than Stock Qwen4 on Suite 12 (184,228 down to 156,785) and passes every unseen `gen16` task finished inside a tight 4,096-token budget (10/10 finished tasks, 21/21 checks).
 - **Targeted hybrid-architecture design:** Freezes Qwen4's recurrent Gated DeltaNet (`linear_attn.*`) layers and adapts only the 10 full-attention layers and 40 dense shared-expert layers (`r=32`, `alpha=16`), fitting in 66.9 MB (63.8 MiB) after a 41-minute run on one NVIDIA A100-40GB.
 
@@ -225,7 +225,7 @@ Our first LoRA attempt (`v1`) adapted the recurrent `linear_attn.*` projections 
 
 1. **Freeze recurrent and routed layers:** We excluded `linear_attn.*` (Gated DeltaNet), routed MoE `mlp.experts.*`, `mtp.*`, the vision encoder, `embed_tokens`, and `lm_head`.
 2. **Adapt only stable high-leverage pathways:** We targeted the 10 full-attention layers (`self_attn.{q_proj, k_proj, v_proj, o_proj}`, 40 module pairs) and all 40 dense shared-expert layers (`mlp.shared_expert.{gate_proj, up_proj, down_proj}`, 120 module pairs) — `320` F32 tensors (`16,711,680` trainable parameters) with gentle `0.5×` scaling (`r=32`, `lora_alpha=16`, `lora_dropout=0.0`, `bias="none"`).
-3. **Curate a clean coding and tool-use mix:** We trained on `1,926` decontaminated rows (`3,093,252` total tokens, `2,166,758` assistant-only masked tokens) combining `OpenFrontier-10K` STEM and coding with multi-turn Bash (`text_to_terminal`) and resolved `SWE-smith` agent trajectories, using exact assistant-only loss masking, `0` train/val prompt overlap, and `0` Suite 12 13-gram leaks.
+3. **Curate a clean coding and tool-use mix:** We trained on `1,926` decontaminated rows (`3,093,252` total tokens, `2,166,758` assistant-trained tokens) combining `OpenFrontier-10K` STEM and coding with multi-turn Bash (`text_to_terminal`) and resolved `SWE-smith` agent trajectories, using exact assistant-only loss masking, `0` train/val prompt overlap, and `0` Suite 12 13-gram leaks.
 
 One epoch (`121` steps, effective batch size `16`, cosine LR `1.5e-5`, `15` warmup steps, `weight_decay=0.05`, `max_grad_norm=0.5`, `adamw_8bit`, BF16, `seed=20261225`) finished in **`41.1 minutes`** (`2,464.7 s`, `27.21 GiB` peak VRAM) on a single `NVIDIA A100-SXM4-40GB`. Held-out validation loss fell monotonically from `0.9275` to `0.8541` (`-0.0734` nats, `-7.9%`), unlocking a `+32`-check leap over `v1`.
 
@@ -333,7 +333,7 @@ python3 scripts/validate_splash_lora.py ./runs/<run_id>/sft_v2_best_lora --arch 
 - [`scripts/curate_v2.py`](scripts/curate_v2.py) — Deterministic v2 coding, tool-use, and SWE-smith curation plus 13-gram decontamination script.
 - [`scripts/train_v2_lora.py`](scripts/train_v2_lora.py) — Reproducible QLoRA training, exact multi-turn assistant-only loss masking, Gate 0 smoke tests, and Splash validation script.
 - [`scripts/validate_splash_lora.py`](scripts/validate_splash_lora.py) — Pure-stdlib validator enforcing Splash 1.9.1/1.9.2 Qwen4 LoRA allowlist and safetensors header checks.
-- [`evals/`](evals/suite12_cross_model_leaderboard.json) — Verified cross-model Suite 12 leaderboard, curation, training, smoke-test, Splash-validation, and Suite 12 / `gen16` evaluation summaries.
+- [`evals/`](evals/) — Verified cross-model Suite 12 leaderboard, curation, training, smoke-test, Splash-validation, and Suite 12 / `gen16` evaluation summaries.
 - [`docs/PUBLISH.md`](docs/PUBLISH.md) — Maintainer publishing and verification runbook.
 - [`LICENSE`](LICENSE) & [`NOTICE`](NOTICE) — `Apache-2.0` license for this code repository (`CC-BY-NC-4.0` for the HF LoRA weights) and complete upstream model/dataset attributions and provenance caveats.
 
