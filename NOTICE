@@ -1,8 +1,17 @@
 Qwen4-35B-A3B-OFv2-LoRA
 Copyright 2026 Jason Belnick
 
-This adapter and accompanying curation/training code are distributed under the
-Apache License, Version 2.0 (see LICENSE).
+Dual-Repository Licensing:
+- LoRA adapter weights (`Jbelnick/Qwen4-35B-A3B-OFv2-LoRA` on Hugging Face Hub):
+  Creative Commons Attribution-NonCommercial 4.0 International (CC-BY-NC-4.0),
+  reflecting upstream non-commercial prompt subsets inside
+  `aimar00/OpenFrontier-10K` (`PatronusAI/HaluBench` CC-BY-NC-2.0 and
+  `facebook/research-plan-gen` CC-BY-NC).
+- Companion code, scripts, evaluation summaries, and documentation
+  (`jbelnick/qwen4-35b-a3b-ofv2-lora` on GitHub):
+  Apache License, Version 2.0 (Apache-2.0).
+
+See the LICENSE file in each respective repository for the full license text.
 
 ================================================================================
 UPSTREAM MODEL & DATASET ATTRIBUTIONS
@@ -77,8 +86,12 @@ UPSTREAM MODEL & DATASET ATTRIBUTIONS
 DOWNSTREAM COMPLIANCE NOTE
 ================================================================================
 
-While the adapter weights and repository scripts are released by their author
-under Apache-2.0, downstream users—especially commercial deployers—should review
-the upstream non-commercial prompt subsets (`PatronusAI/HaluBench` CC-BY-NC-2.0,
-`facebook/research-plan-gen` CC-BY-NC) and proprietary frontier teacher API
-terms noted above to confirm suitability for their intended use.
+The released LoRA adapter weights (`Jbelnick/Qwen4-35B-A3B-OFv2-LoRA`) are
+distributed for non-commercial use only under CC-BY-NC-4.0 due to the upstream
+non-commercial prompt subsets (`PatronusAI/HaluBench` CC-BY-NC-2.0 and
+`facebook/research-plan-gen` CC-BY-NC) inside `aimar00/OpenFrontier-10K`.
+Companion scripts, evaluation summaries, and documentation
+(`jbelnick/qwen4-35b-a3b-ofv2-lora`) are distributed under Apache-2.0.
+Downstream users should also review the `facebook/research-plan-gen` Llama 4
+Community License notice and the proprietary frontier teacher API terms noted
+above before use.
